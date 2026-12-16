@@ -9,9 +9,15 @@ Seu uso do Claude na barra de menus do macOS.
 
 ## Instalar
 
-    ./build.sh install
+Precisa do macOS 14 ou mais novo e do `claude` instalado e com login feito.
 
-Precisa do Xcode e do `claude` instalado e com login feito.
+1. Baixe o `.zip` em [Releases](https://github.com/pksasso/Rings/releases), abra e arraste **Rings** para Aplicativos.
+2. Abra o app. O macOS vai bloquear, porque ele não é autenticado pela Apple.
+3. Vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. É só na primeira vez.
+
+Para compilar você mesmo (precisa do Xcode):
+
+    ./build.sh install
 
 ## Como funciona
 
