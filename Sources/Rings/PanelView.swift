@@ -4,6 +4,7 @@ struct PanelView: View {
     let store: UsageStore
     let settings: Settings
     let openSettings: () -> Void
+    var openStats: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 16) {
@@ -23,7 +24,7 @@ struct PanelView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Divider()
-            PanelFooter(store: store, openSettings: openSettings)
+            PanelFooter(store: store, openSettings: openSettings, openStats: openStats)
         }
         .padding(16)
         .frame(width: 280)
@@ -125,6 +126,7 @@ struct LimitRow: View {
 struct PanelFooter: View {
     let store: UsageStore
     let openSettings: () -> Void
+    let openStats: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -136,6 +138,7 @@ struct PanelFooter: View {
             Spacer()
             Button("Atualizar", systemImage: "arrow.clockwise") { store.refresh() }
                 .disabled(store.isLoading)
+            Button("Estatísticas", systemImage: "chart.bar.xaxis", action: openStats)
             Menu("Opções", systemImage: "gearshape") {
                 Button("Ajustes…", action: openSettings)
                 Divider()

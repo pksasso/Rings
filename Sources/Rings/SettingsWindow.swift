@@ -49,7 +49,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         if NSColorPanel.sharedColorPanelExists { NSColorPanel.shared.close() }
         window = nil
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.becomeAccessoryUnlessWindowsRemain(closing: notification.object as? NSWindow)
     }
 }
 

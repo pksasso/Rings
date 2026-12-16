@@ -7,6 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let settings = Settings()
     private lazy var store = UsageStore(settings: settings)
     private lazy var settingsWindow = SettingsWindow(settings: settings)
+    private lazy var tokens = TokenStore()
+    private lazy var statsWindow = StatsWindow(store: tokens)
     private var statusItem: NSStatusItem!
     private var popover: NSPopover?
     private var shownIcon: StatusIcon?
@@ -68,9 +70,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         guard let button = statusItem.button else { return }
         store.refresh(ifOlderThan: 60)
 
-        let controller = NSHostingController(rootView: PanelView(store: store, settings: settings) { [weak self] in
-            self?.openSettings()
-        })
+        let panel = PanelView(store: store, settings: settings,
+                              openSettings: { [weak self] in self?.openSettings() },
+                              openStats: { [weak self] in self?.openStats() })
+        let controller = NSHostingController(rootView: panel)
         controller.sizingOptions = .preferredContentSize
         let popover = NSPopover()
         popover.behavior = .transient
@@ -96,6 +99,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         settingsWindow.show()
     }
 
+    @objc private func openStats() {
+        closePanel()
+        statsWindow.show()
+    }
+
     /// Abrir o app de novo pelo Finder leva aos ajustes.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         openSettings()
@@ -106,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
         menu.addItem(withTitle: "Ajustes…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "Estatísticas", action: #selector(openStats), keyEquivalent: "e").target = self
         menu.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose), keyEquivalent: "w")
         menu.addItem(withTitle: "Encerrar Rings", action: #selector(NSApplication.terminate), keyEquivalent: "q")
         let root = NSMenu()
