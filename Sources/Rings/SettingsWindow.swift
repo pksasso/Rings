@@ -19,7 +19,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         window?.orderFrontRegardless()
     }
 
-    private func makeWindow(tab: Int) -> NSWindow {
+    func makeWindow(tab: Int) -> NSWindow {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
         tabs.addTabViewItem(item("Geral", "gearshape", GeneralSettingsView(settings: settings)))

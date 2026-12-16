@@ -16,7 +16,10 @@ final class UsageStore {
 
     private let settings: Settings
 
-    init(settings: Settings) { self.settings = settings }
+    init(settings: Settings, snapshot: UsageSnapshot? = nil) {
+        self.settings = settings
+        self.snapshot = snapshot
+    }
 
     var isStale: Bool {
         guard let snapshot else { return true }
