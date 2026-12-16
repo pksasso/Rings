@@ -2,9 +2,16 @@
 # Compila e monta build/Rings.app.
 #   install  copia para ~/Applications e abre
 #   release  gera build/Rings-<versão>.zip, para Apple Silicon e Intel
+#
+# Assinatura (opcional):
+#   SIGN_ID         identidade "Developer ID Application: Nome (TEAMID)".
+#                   No release, se não for definida, usa a primeira Developer ID
+#                   encontrada nas Chaves; sem nenhuma, assina ad-hoc.
+#   NOTARY_PROFILE  perfil salvo com `xcrun notarytool store-credentials`;
+#                   com ele, o release é enviado à Apple, notarizado e grampeado.
 set -e
 cd "${0:A:h}"
-version=1.0.0
+version=1.1.0
 flags=(-c release)
 [[ "$1" == release ]] && flags+=(--arch arm64 --arch x86_64)
 swift build $flags
@@ -34,7 +41,19 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-codesign --force --sign - "$app"
+if [[ -z "$SIGN_ID" && "$1" == release ]]; then
+  SIGN_ID=$(security find-identity -v -p codesigning \
+    | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+fi
+if [[ -n "$SIGN_ID" ]]; then
+  # Hardened runtime + carimbo de tempo: exigidos pela notarização.
+  codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$app"
+  codesign --verify --strict --verbose=2 "$app"
+  echo "Assinado com: $SIGN_ID"
+else
+  codesign --force --sign - "$app"
+  echo "Assinado ad-hoc (sem Developer ID)"
+fi
 echo "Pronto: $app"
 if [[ "$1" == install ]]; then
   pkill -x Rings || true
@@ -48,5 +67,15 @@ if [[ "$1" == release ]]; then
   zip="build/Rings-$version.zip"
   rm -f "$zip"
   ditto -c -k --keepParent "$app" "$zip"
+  if [[ -n "$SIGN_ID" && -n "$NOTARY_PROFILE" ]]; then
+    echo "Enviando para notarização…"
+    xcrun notarytool submit "$zip" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$app"
+    spctl --assess --type execute --verbose "$app"
+    # Refaz o zip com o ticket grampeado, para abrir mesmo offline.
+    rm -f "$zip"
+    ditto -c -k --keepParent "$app" "$zip"
+    echo "Notarizado."
+  fi
   echo "Pacote: $zip"
 fi

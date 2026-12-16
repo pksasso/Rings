@@ -32,6 +32,7 @@ A ring turns orange at 75% and red at 90%. Click the icon for exact percentages 
 
 - **Native and light:** written in Swift, with no dependencies. It sits idle between readings and stops when the display sleeps.
 - **Customizable:** colors, ring thickness and order, a monochrome style, and the reset time inside or beside the rings.
+- **Token statistics:** charts of your Claude Code usage by day, week, month or year, split by model, token type and project.
 - **No tokens used:** checking your usage doesn't count against your limits.
 - **No credentials read:** Rings asks the `claude` command you already have installed.
 
@@ -69,6 +70,8 @@ RENDER_DIR="$PWD/docs" swift test
 Rings runs `claude -p /usage` every 5 minutes, right after each reset, and when you open the panel. You can change the interval in Settings. In Low Power Mode it's at least 15 minutes.
 
 The `usage_report` field it reads is undocumented, so a future version of Claude Code could change it. If the rings stop updating, start with `UsageParser` in [`Usage.swift`](Sources/Rings/Usage.swift).
+
+The statistics come from the session logs Claude Code keeps on your Mac, in `~/.claude/projects`, and are read only while the window is open. Hourly totals are saved in `~/Library/Application Support/Rings/tokens.json`, so they remain after Claude Code deletes old sessions. Usage on claude.ai and other devices isn't included.
 
 ## License
 
